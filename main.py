@@ -7,7 +7,7 @@ st.set_page_config(
     layout="centered"
 )
 
-# 하트 개수 저장
+# 좋아요와 싫어요 개수 저장
 if "hearts" not in st.session_state:
     st.session_state.hearts = {
         "친환경잡곡밥": 0,
@@ -17,6 +17,11 @@ if "hearts" not in st.session_state:
         "시금치나물": 0,
         "미트볼데리야끼볶음": 0,
         "배추김치": 0
+    }
+
+if "dislikes" not in st.session_state:
+    st.session_state.dislikes = {
+        menu: 0 for menu in st.session_state.hearts
     }
 
 # 메뉴 정보
@@ -67,7 +72,7 @@ st.markdown("""
     background-color: #3399FF !important;
 }
 
-/* 구름 애니메이션 영역 */
+/* 구름 애니메이션 */
 .cloud-area {
     position: fixed;
     inset: 0;
@@ -76,7 +81,6 @@ st.markdown("""
     z-index: 0;
 }
 
-/* 구름 모양 */
 .cloud {
     position: absolute;
     left: -180px;
@@ -113,7 +117,6 @@ st.markdown("""
     font-size: 75px;
 }
 
-/* 구름 이동 */
 @keyframes moveCloud {
     from {
         transform: translateX(0);
@@ -123,7 +126,7 @@ st.markdown("""
     }
 }
 
-/* 메뉴창: 불투명한 진한 파란색 */
+/* 메뉴 박스 */
 div[data-testid="stVerticalBlockBorderWrapper"] {
     background-color: #1769aa !important;
     border: 3px solid #07549c !important;
@@ -131,26 +134,25 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     padding: 20px !important;
 }
 
-/* 메뉴창 안쪽 */
+/* 메뉴 박스 안쪽 */
 div[data-testid="stVerticalBlockBorderWrapper"] > div {
     background-color: transparent !important;
 }
 
-/* 메뉴 한글 이름 */
+/* 메뉴 이름 */
 .menu-name {
     color: black;
     font-size: 19px;
     font-weight: bold;
 }
 
-/* 메뉴 영어 이름 */
 .menu-english {
     color: black;
     font-size: 14px;
     margin-left: 7px;
 }
 
-/* 메뉴 사이 구분선 */
+/* 구분선 */
 .menu-divider {
     border: 0;
     border-top: 1px solid rgba(255,255,255,0.65);
@@ -170,9 +172,17 @@ div[data-testid="stVerticalBlockBorderWrapper"] > div {
 st.title("💗 두근두근 급식실")
 st.subheader("12월 3일 (목) 점심 메뉴 🍚")
 
-# 전체 하트 수
+# 전체 좋아요와 싫어요 수
 total_hearts = sum(st.session_state.hearts.values())
-st.metric("💗 전체 하트 수", total_hearts)
+total_dislikes = sum(st.session_state.dislikes.values())
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.metric("💗 전체 좋아요", total_hearts)
+
+with col2:
+    st.metric("💔 전체 싫어요", total_dislikes)
 
 # 인기 메뉴 TOP 3
 st.markdown("## 🏆 인기 메뉴 TOP 3")
@@ -210,8 +220,9 @@ st.markdown("## 🍽️ 오늘의 메뉴")
 with st.container(border=True):
 
     for i, menu in enumerate(menus):
+        name = menu["name"]
 
-        col1, col2, col3 = st.columns([1, 3, 1])
+        col1, col2, col3, col4 = st.columns([1, 3, 1, 1])
 
         with col1:
             st.image(menu["image"], width=90)
@@ -220,7 +231,7 @@ with st.container(border=True):
             st.markdown(
                 f"""
                 <div class="menu-name">
-                    {menu["name"]}
+                    {name}
                     <span class="menu-english">
                         ({menu["english"]})
                     </span>
@@ -229,12 +240,22 @@ with st.container(border=True):
                 unsafe_allow_html=True
             )
 
+        # 기존 하트 버튼
         with col3:
             if st.button(
-                f"💗 {st.session_state.hearts[menu['name']]}",
+                f"💗 {st.session_state.hearts[name]}",
                 key=f"heart_{i}"
             ):
-                st.session_state.hearts[menu["name"]] += 1
+                st.session_state.hearts[name] += 1
+                st.rerun()
+
+        # 새로 추가한 싫어요 버튼
+        with col4:
+            if st.button(
+                f"💔 {st.session_state.dislikes[name]}",
+                key=f"dislike_{i}"
+            ):
+                st.session_state.dislikes[name] += 1
                 st.rerun()
 
         # 메뉴 사이 구분선
