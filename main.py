@@ -58,15 +58,16 @@ menus = [
     }
 ]
 
-# 배경과 구름, 메뉴 박스 디자인
+# 배경 및 디자인
 st.markdown("""
 <style>
-/* 하늘색 배경 */
+
+/* 전체 배경: 선명한 파란색 */
 .stApp {
-    background-color: #d9f1ff;
+    background-color: #3399FF !important;
 }
 
-/* 구름 배경 */
+/* 구름 애니메이션 영역 */
 .cloud-area {
     position: fixed;
     inset: 0;
@@ -75,6 +76,7 @@ st.markdown("""
     z-index: 0;
 }
 
+/* 구름 모양 */
 .cloud {
     position: absolute;
     left: -180px;
@@ -111,6 +113,7 @@ st.markdown("""
     font-size: 75px;
 }
 
+/* 구름 이동 */
 @keyframes moveCloud {
     from {
         transform: translateX(0);
@@ -120,7 +123,7 @@ st.markdown("""
     }
 }
 
-/* 메뉴 박스: 불투명한 파란색 */
+/* 메뉴창: 불투명한 진한 파란색 */
 div[data-testid="stVerticalBlockBorderWrapper"] {
     background-color: #1769aa !important;
     border: 3px solid #07549c !important;
@@ -128,29 +131,31 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     padding: 20px !important;
 }
 
-/* 메뉴 박스 안쪽 배경도 투명하게 유지해 파란색이 보이도록 설정 */
+/* 메뉴창 안쪽 */
 div[data-testid="stVerticalBlockBorderWrapper"] > div {
     background-color: transparent !important;
 }
 
-/* 메뉴 이름 */
+/* 메뉴 한글 이름 */
 .menu-name {
-    color: #000000;
+    color: black;
     font-size: 19px;
     font-weight: bold;
 }
 
+/* 메뉴 영어 이름 */
 .menu-english {
-    color: #000000;
+    color: black;
     font-size: 14px;
     margin-left: 7px;
 }
 
-/* 구분선 */
+/* 메뉴 사이 구분선 */
 .menu-divider {
     border: 0;
     border-top: 1px solid rgba(255,255,255,0.65);
 }
+
 </style>
 
 <div class="cloud-area">
@@ -174,8 +179,11 @@ st.markdown("## 🏆 인기 메뉴 TOP 3")
 
 ranking = sorted(
     [
-        (menu["name"], menu["english"],
-         st.session_state.hearts[menu["name"]])
+        (
+            menu["name"],
+            menu["english"],
+            st.session_state.hearts[menu["name"]]
+        )
         for menu in menus
         if st.session_state.hearts[menu["name"]] > 0
     ],
@@ -198,7 +206,7 @@ st.divider()
 # 오늘의 메뉴
 st.markdown("## 🍽️ 오늘의 메뉴")
 
-# 메뉴 7개를 하나의 큰 박스에 표시
+# 메뉴 전체를 하나의 파란색 박스에 표시
 with st.container(border=True):
 
     for i, menu in enumerate(menus):
