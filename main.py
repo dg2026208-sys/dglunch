@@ -24,50 +24,66 @@ if "dislikes" not in st.session_state:
         menu: 0 for menu in st.session_state.hearts
     }
 
-# 메뉴 정보
+# 메뉴 정보와 설명, 농담
 menus = [
     {
         "name": "친환경잡곡밥",
         "english": "Eco-friendly Mixed Grain Rice",
-        "image": "https://greatsong.github.io/screens/meal/d/c53d23e437.webp"
+        "image": "https://greatsong.github.io/screens/meal/d/c53d23e437.webp",
+        "description": "여러 가지 곡물이 모여 만들어진 든든하고 고소한 밥이에요.",
+        "joke": "잡곡들이 모여서 회의를 했대요. 오늘도 밥상을 책임지자!"
     },
     {
         "name": "꿀호떡",
         "english": "Sweet Honey Pancake",
-        "image": "https://greatsong.github.io/screens/meal/d/59b516dc57.webp"
+        "image": "https://greatsong.github.io/screens/meal/d/59b516dc57.webp",
+        "description": "따뜻하고 달콤한 꿀이 들어 있는 인기 간식이에요.",
+        "joke": "꿀호떡이 가장 좋아하는 말은? 달콤한 칭찬!"
     },
     {
         "name": "설렁탕",
         "english": "Beef Bone Soup",
-        "image": "https://greatsong.github.io/screens/meal/d/5e8289afa5.webp"
+        "image": "https://greatsong.github.io/screens/meal/d/5e8289afa5.webp",
+        "description": "진하고 따뜻한 국물이 매력적인 든든한 국물 요리예요.",
+        "joke": "설렁탕이 추운 날 하는 말은? 나랑 국물 한잔할래?"
     },
     {
         "name": "고등어무조림",
         "english": "Braised Mackerel with Radish",
-        "image": "https://greatsong.github.io/screens/meal/d/99642e7234.webp"
+        "image": "https://greatsong.github.io/screens/meal/d/99642e7234.webp",
+        "description": "고등어와 무를 양념에 졸여 만든 짭짤하고 맛있는 반찬이에요.",
+        "joke": "고등어가 무에게 말했대요. 우리 오늘 무조건 맛있어지자!"
     },
     {
         "name": "시금치나물",
         "english": "Seasoned Spinach",
-        "image": "https://greatsong.github.io/screens/meal/d/84e0a53dd7.webp"
+        "image": "https://greatsong.github.io/screens/meal/d/84e0a53dd7.webp",
+        "description": "시금치를 고소하게 무쳐 만든 초록빛 나물 반찬이에요.",
+        "joke": "시금치가 운동을 좋아하는 이유는? 힘이 쑥쑥 나니까!"
     },
     {
         "name": "미트볼데리야끼볶음",
         "english": "Teriyaki Meatball Stir-fry",
-        "image": "https://greatsong.github.io/screens/meal/d/9a1ecd6e01.webp"
+        "image": "https://greatsong.github.io/screens/meal/d/9a1ecd6e01.webp",
+        "description": "동글동글한 미트볼에 달콤짭짤한 데리야끼 소스를 입힌 요리예요.",
+        "joke": "미트볼이 축구를 하면? 골~ 미트볼!"
     },
     {
         "name": "배추김치",
         "english": "Napa Cabbage Kimchi",
-        "image": "https://greatsong.github.io/screens/meal/d/5c64fa15e3.webp"
+        "image": "https://greatsong.github.io/screens/meal/d/5c64fa15e3.webp",
+        "description": "아삭하고 새콤한 맛으로 식탁을 완성해 주는 대표 반찬이에요.",
+        "joke": "김치가 가장 좋아하는 운동은? 배추 배구!"
     }
 ]
+
+# 메뉴 설명 열림 상태
+if "opened_menu" not in st.session_state:
+    st.session_state.opened_menu = None
 
 # 배경 및 디자인
 st.markdown("""
 <style>
-
-/* 전체 배경: 선명한 파란색 */
 .stApp {
     background-color: #3399FF !important;
 }
@@ -134,7 +150,6 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     padding: 20px !important;
 }
 
-/* 메뉴 박스 안쪽 */
 div[data-testid="stVerticalBlockBorderWrapper"] > div {
     background-color: transparent !important;
 }
@@ -152,12 +167,20 @@ div[data-testid="stVerticalBlockBorderWrapper"] > div {
     margin-left: 7px;
 }
 
-/* 구분선 */
+/* 메뉴 설명 */
+.menu-description {
+    background-color: rgba(255,255,255,0.90);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 8px 0 14px 0;
+    color: #123456;
+    font-size: 15px;
+}
+
 .menu-divider {
     border: 0;
     border-top: 1px solid rgba(255,255,255,0.65);
 }
-
 </style>
 
 <div class="cloud-area">
@@ -172,7 +195,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] > div {
 st.title("💗 두근두근 급식실")
 st.subheader("12월 3일 (목) 점심 메뉴 🍚")
 
-# 전체 좋아요와 싫어요 수
+# 전체 투표 수
 total_hearts = sum(st.session_state.hearts.values())
 total_dislikes = sum(st.session_state.dislikes.values())
 
@@ -211,14 +234,38 @@ if ranking:
 else:
     st.info("아직 하트를 받은 메뉴가 없어요!")
 
+# 인기 없는 메뉴 TOP 1
+st.markdown("## 💔 인기 없는 메뉴 TOP 1")
+
+dislike_ranking = sorted(
+    [
+        (
+            menu["name"],
+            menu["english"],
+            st.session_state.dislikes[menu["name"]]
+        )
+        for menu in menus
+        if st.session_state.dislikes[menu["name"]] > 0
+    ],
+    key=lambda x: x[2],
+    reverse=True
+)
+
+if dislike_ranking:
+    name, english, count = dislike_ranking[0]
+    st.markdown(
+        f"💔 **{name}** ({english}) — 💔 {count}"
+    )
+else:
+    st.info("아직 싫어요를 받은 메뉴가 없어요!")
+
 st.divider()
 
 # 오늘의 메뉴
 st.markdown("## 🍽️ 오늘의 메뉴")
+st.caption("메뉴 이름이나 사진을 눌러 재미있는 설명을 확인해 보세요!")
 
-# 메뉴 전체를 하나의 파란색 박스에 표시
 with st.container(border=True):
-
     for i, menu in enumerate(menus):
         name = menu["name"]
 
@@ -228,19 +275,18 @@ with st.container(border=True):
             st.image(menu["image"], width=90)
 
         with col2:
-            st.markdown(
-                f"""
-                <div class="menu-name">
-                    {name}
-                    <span class="menu-english">
-                        ({menu["english"]})
-                    </span>
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
+            # 메뉴 이름 클릭 버튼
+            if st.button(
+                f"{name} ({menu['english']})",
+                key=f"detail_{i}",
+                use_container_width=True
+            ):
+                if st.session_state.opened_menu == name:
+                    st.session_state.opened_menu = None
+                else:
+                    st.session_state.opened_menu = name
 
-        # 기존 하트 버튼
+        # 좋아요 버튼
         with col3:
             if st.button(
                 f"💗 {st.session_state.hearts[name]}",
@@ -249,7 +295,7 @@ with st.container(border=True):
                 st.session_state.hearts[name] += 1
                 st.rerun()
 
-        # 새로 추가한 싫어요 버튼
+        # 싫어요 버튼
         with col4:
             if st.button(
                 f"💔 {st.session_state.dislikes[name]}",
@@ -257,6 +303,21 @@ with st.container(border=True):
             ):
                 st.session_state.dislikes[name] += 1
                 st.rerun()
+
+        # 선택한 메뉴의 설명과 농담 표시
+        if st.session_state.opened_menu == name:
+            st.markdown(
+                f"""
+                <div class="menu-description">
+                    <b>🍽️ 음식 설명</b><br>
+                    {menu["description"]}
+                    <br><br>
+                    <b>😆 오늘의 음식 농담</b><br>
+                    {menu["joke"]}
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
 
         # 메뉴 사이 구분선
         if i < len(menus) - 1:
