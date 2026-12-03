@@ -1,7 +1,6 @@
 
 import streamlit as st
 
-# 페이지 기본 설정
 st.set_page_config(
     page_title="두근두근 급식실",
     page_icon="💗",
@@ -59,14 +58,79 @@ menus = [
     }
 ]
 
-# 배경 및 메뉴 창 디자인
+# 배경과 구름 애니메이션 디자인
 st.markdown("""
 <style>
 .stApp {
     background-color: #d9f1ff;
 }
 
-/* 메뉴가 들어 있는 하나의 큰 파란색 창 */
+/* 구름이 움직이는 넓은 배경 영역 */
+.cloud-area {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* 구름 모양과 움직임 */
+.cloud {
+    position: absolute;
+    color: white;
+    font-size: 65px;
+    opacity: 0.85;
+    white-space: nowrap;
+    animation: moveCloud 45s linear infinite;
+}
+
+/* 구름마다 다른 높이와 속도 */
+.cloud:nth-child(1) {
+    top: 10%;
+    animation-duration: 48s;
+}
+
+.cloud:nth-child(2) {
+    top: 28%;
+    animation-duration: 65s;
+    animation-delay: -25s;
+    font-size: 85px;
+}
+
+.cloud:nth-child(3) {
+    top: 52%;
+    animation-duration: 58s;
+    animation-delay: -40s;
+    font-size: 55px;
+}
+
+.cloud:nth-child(4) {
+    top: 75%;
+    animation-duration: 72s;
+    animation-delay: -15s;
+    font-size: 75px;
+}
+
+/* 왼쪽 바깥에서 오른쪽 바깥으로 이동 */
+@keyframes moveCloud {
+    from {
+        transform: translateX(-180px);
+    }
+    to {
+        transform: translateX(calc(100vw + 180px));
+    }
+}
+
+/* 앱 내용은 구름 앞에 표시 */
+[data-testid="stAppViewContainer"] > .main {
+    position: relative;
+    z-index: 1;
+}
+
+/* 메뉴 창 */
 div[data-testid="stVerticalBlockBorderWrapper"] {
     background-color: rgba(20, 100, 175, 0.82);
     border: 2px solid #1769aa;
@@ -74,7 +138,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     padding: 18px;
 }
 
-/* 메뉴 글씨 검은색 */
+/* 메뉴 글씨 */
 .menu-name {
     color: black;
     font-size: 19px;
@@ -87,13 +151,20 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     margin-left: 7px;
 }
 </style>
+
+<div class="cloud-area">
+    <div class="cloud">☁️</div>
+    <div class="cloud">☁️</div>
+    <div class="cloud">☁️</div>
+    <div class="cloud">☁️</div>
+</div>
 """, unsafe_allow_html=True)
 
 # 제목
 st.title("💗 두근두근 급식실")
 st.subheader("12월 3일 (목) 점심 메뉴 🍚")
 
-# 하트 합계
+# 전체 하트 수
 total_hearts = sum(st.session_state.hearts.values())
 st.metric("💗 전체 하트 수", total_hearts)
 
@@ -112,7 +183,6 @@ ranking = sorted(
 
 if ranking:
     medals = ["🥇", "🥈", "🥉"]
-
     for i, (name, english, count) in enumerate(ranking):
         st.markdown(
             f"{medals[i]} **{name}** ({english}) — 💗 {count}"
@@ -122,13 +192,11 @@ else:
 
 st.divider()
 
-# 메뉴 전체를 하나의 큰 창 안에 표시
+# 오늘의 메뉴
 st.markdown("## 🍽️ 오늘의 메뉴")
 
 with st.container(border=True):
     for i, menu in enumerate(menus):
-
-        # 메뉴 사진, 이름, 하트 버튼을 한 줄에 표시
         col1, col2, col3 = st.columns([1, 3, 1])
 
         with col1:
