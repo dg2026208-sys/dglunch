@@ -19,7 +19,7 @@ if "hearts" not in st.session_state:
         "배추김치": 0
     }
 
-# 메뉴와 영어 이름, 사진 주소
+# 메뉴 정보
 menus = [
     {
         "name": "친환경잡곡밥",
@@ -58,36 +58,33 @@ menus = [
     }
 ]
 
-# 배경과 구름 애니메이션 디자인
+# 배경, 구름, 메뉴창 디자인
 st.markdown("""
 <style>
+/* 하늘색 배경 */
 .stApp {
     background-color: #d9f1ff;
 }
 
-/* 구름이 움직이는 넓은 배경 영역 */
+/* 구름 애니메이션 */
 .cloud-area {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     overflow: hidden;
     pointer-events: none;
     z-index: 0;
 }
 
-/* 구름 모양과 움직임 */
 .cloud {
     position: absolute;
+    left: -180px;
     color: white;
     font-size: 65px;
     opacity: 0.85;
     white-space: nowrap;
-    animation: moveCloud 45s linear infinite;
+    animation: moveCloud linear infinite;
 }
 
-/* 구름마다 다른 높이와 속도 */
 .cloud:nth-child(1) {
     top: 10%;
     animation-duration: 48s;
@@ -114,39 +111,40 @@ st.markdown("""
     font-size: 75px;
 }
 
-/* 왼쪽 바깥에서 오른쪽 바깥으로 이동 */
 @keyframes moveCloud {
     from {
-        transform: translateX(-180px);
+        transform: translateX(0);
     }
     to {
-        transform: translateX(calc(100vw + 180px));
+        transform: translateX(calc(100vw + 360px));
     }
 }
 
-/* 앱 내용은 구름 앞에 표시 */
+/* 앱 내용을 구름보다 앞에 표시 */
 [data-testid="stAppViewContainer"] > .main {
     position: relative;
     z-index: 1;
 }
 
-/* 메뉴 창 */
-div[data-testid="stVerticalBlockBorderWrapper"] {
-    background-color: rgba(20, 100, 175, 0.82);
-    border: 2px solid #1769aa;
-    border-radius: 20px;
-    padding: 18px;
+/* 메뉴창 전용 클래스 */
+.menu-box {
+    background-color: rgba(15, 85, 160, 0.96);
+    border: 3px solid #07549c;
+    border-radius: 22px;
+    padding: 22px;
+    margin-top: 10px;
+    margin-bottom: 20px;
 }
 
-/* 메뉴 글씨 */
+/* 메뉴 이름 */
 .menu-name {
-    color: black;
+    color: #000000;
     font-size: 19px;
     font-weight: bold;
 }
 
 .menu-english {
-    color: black;
+    color: #000000;
     font-size: 14px;
     margin-left: 7px;
 }
@@ -192,38 +190,42 @@ else:
 
 st.divider()
 
-# 오늘의 메뉴
+# 메뉴 제목
 st.markdown("## 🍽️ 오늘의 메뉴")
 
-with st.container(border=True):
-    for i, menu in enumerate(menus):
-        col1, col2, col3 = st.columns([1, 3, 1])
+# 메뉴 전체를 하나의 파란색 박스로 표시
+st.markdown('<div class="menu-box">', unsafe_allow_html=True)
 
-        with col1:
-            st.image(menu["image"], width=90)
+for i, menu in enumerate(menus):
+    col1, col2, col3 = st.columns([1, 3, 1])
 
-        with col2:
-            st.markdown(
-                f"""
-                <div class="menu-name">
-                    {menu["name"]}
-                    <span class="menu-english">({menu["english"]})</span>
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
+    with col1:
+        st.image(menu["image"], width=90)
 
-        with col3:
-            if st.button(
-                f"💗 {st.session_state.hearts[menu['name']]}",
-                key=f"heart_{i}"
-            ):
-                st.session_state.hearts[menu["name"]] += 1
-                st.rerun()
+    with col2:
+        st.markdown(
+            f"""
+            <div class="menu-name">
+                {menu["name"]}
+                <span class="menu-english">({menu["english"]})</span>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
-        # 메뉴 사이 구분선
-        if i < len(menus) - 1:
-            st.markdown(
-                "<hr style='border: 0; border-top: 1px solid rgba(255,255,255,0.5);'>",
-                unsafe_allow_html=True
-            )
+    with col3:
+        if st.button(
+            f"💗 {st.session_state.hearts[menu['name']]}",
+            key=f"heart_{i}"
+        ):
+            st.session_state.hearts[menu["name"]] += 1
+            st.rerun()
+
+    if i < len(menus) - 1:
+        st.markdown(
+            "<hr style='border: 0; border-top: 1px solid rgba(255,255,255,0.6);'>",
+            unsafe_allow_html=True
+        )
+
+# 메뉴 박스 닫기
+st.markdown("</div>", unsafe_allow_html=True)
