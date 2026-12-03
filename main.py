@@ -1,6 +1,5 @@
 
 import streamlit as st
-from streamlit_extras.stylable_container import stylable_container
 
 st.set_page_config(
     page_title="두근두근 급식실",
@@ -59,14 +58,15 @@ menus = [
     }
 ]
 
-# 배경 및 구름 디자인
+# 배경과 구름, 메뉴 박스 디자인
 st.markdown("""
 <style>
+/* 하늘색 배경 */
 .stApp {
     background-color: #d9f1ff;
 }
 
-/* 구름 애니메이션 */
+/* 구름 배경 */
 .cloud-area {
     position: fixed;
     inset: 0;
@@ -120,17 +120,36 @@ st.markdown("""
     }
 }
 
+/* 메뉴 박스: 불투명한 파란색 */
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #1769aa !important;
+    border: 3px solid #07549c !important;
+    border-radius: 22px !important;
+    padding: 20px !important;
+}
+
+/* 메뉴 박스 안쪽 배경도 투명하게 유지해 파란색이 보이도록 설정 */
+div[data-testid="stVerticalBlockBorderWrapper"] > div {
+    background-color: transparent !important;
+}
+
 /* 메뉴 이름 */
 .menu-name {
-    color: black;
+    color: #000000;
     font-size: 19px;
     font-weight: bold;
 }
 
 .menu-english {
-    color: black;
+    color: #000000;
     font-size: 14px;
     margin-left: 7px;
+}
+
+/* 구분선 */
+.menu-divider {
+    border: 0;
+    border-top: 1px solid rgba(255,255,255,0.65);
 }
 </style>
 
@@ -166,6 +185,7 @@ ranking = sorted(
 
 if ranking:
     medals = ["🥇", "🥈", "🥉"]
+
     for i, (name, english, count) in enumerate(ranking):
         st.markdown(
             f"{medals[i]} **{name}** ({english}) — 💗 {count}"
@@ -175,22 +195,12 @@ else:
 
 st.divider()
 
-# 메뉴 제목
+# 오늘의 메뉴
 st.markdown("## 🍽️ 오늘의 메뉴")
 
-# 메뉴 전체를 하나의 불투명한 파란색 박스로 감싸기
-with stylable_container(
-    key="blue_menu_box",
-    css_styles="""
-        {
-            background-color: #1976B9 !important;
-            border: 3px solid #07549C !important;
-            border-radius: 22px !important;
-            padding: 22px !important;
-            box-shadow: 0 5px 14px rgba(0, 60, 120, 0.18);
-        }
-    """
-):
+# 메뉴 7개를 하나의 큰 박스에 표시
+with st.container(border=True):
+
     for i, menu in enumerate(menus):
 
         col1, col2, col3 = st.columns([1, 3, 1])
@@ -219,8 +229,9 @@ with stylable_container(
                 st.session_state.hearts[menu["name"]] += 1
                 st.rerun()
 
+        # 메뉴 사이 구분선
         if i < len(menus) - 1:
             st.markdown(
-                "<hr style='border:0; border-top:1px solid rgba(255,255,255,0.7);'>",
+                '<hr class="menu-divider">',
                 unsafe_allow_html=True
             )
