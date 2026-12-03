@@ -58,7 +58,7 @@ menus = [
     }
 ]
 
-# 배경, 구름, 메뉴창 디자인
+# 배경과 구름, 메뉴 박스 디자인
 st.markdown("""
 <style>
 /* 하늘색 배경 */
@@ -66,7 +66,7 @@ st.markdown("""
     background-color: #d9f1ff;
 }
 
-/* 구름 애니메이션 */
+/* 구름 배경 */
 .cloud-area {
     position: fixed;
     inset: 0;
@@ -120,20 +120,17 @@ st.markdown("""
     }
 }
 
-/* 앱 내용을 구름보다 앞에 표시 */
-[data-testid="stAppViewContainer"] > .main {
-    position: relative;
-    z-index: 1;
+/* 메뉴 박스: 불투명한 파란색 */
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #1769aa !important;
+    border: 3px solid #07549c !important;
+    border-radius: 22px !important;
+    padding: 20px !important;
 }
 
-/* 메뉴창 전용 클래스 */
-.menu-box {
-    background-color: rgba(15, 85, 160, 0.96);
-    border: 3px solid #07549c;
-    border-radius: 22px;
-    padding: 22px;
-    margin-top: 10px;
-    margin-bottom: 20px;
+/* 메뉴 박스 안쪽 배경도 투명하게 유지해 파란색이 보이도록 설정 */
+div[data-testid="stVerticalBlockBorderWrapper"] > div {
+    background-color: transparent !important;
 }
 
 /* 메뉴 이름 */
@@ -147,6 +144,12 @@ st.markdown("""
     color: #000000;
     font-size: 14px;
     margin-left: 7px;
+}
+
+/* 구분선 */
+.menu-divider {
+    border: 0;
+    border-top: 1px solid rgba(255,255,255,0.65);
 }
 </style>
 
@@ -171,7 +174,8 @@ st.markdown("## 🏆 인기 메뉴 TOP 3")
 
 ranking = sorted(
     [
-        (menu["name"], menu["english"], st.session_state.hearts[menu["name"]])
+        (menu["name"], menu["english"],
+         st.session_state.hearts[menu["name"]])
         for menu in menus
         if st.session_state.hearts[menu["name"]] > 0
     ],
@@ -181,6 +185,7 @@ ranking = sorted(
 
 if ranking:
     medals = ["🥇", "🥈", "🥉"]
+
     for i, (name, english, count) in enumerate(ranking):
         st.markdown(
             f"{medals[i]} **{name}** ({english}) — 💗 {count}"
@@ -190,42 +195,43 @@ else:
 
 st.divider()
 
-# 메뉴 제목
+# 오늘의 메뉴
 st.markdown("## 🍽️ 오늘의 메뉴")
 
-# 메뉴 전체를 하나의 파란색 박스로 표시
-st.markdown('<div class="menu-box">', unsafe_allow_html=True)
+# 메뉴 7개를 하나의 큰 박스에 표시
+with st.container(border=True):
 
-for i, menu in enumerate(menus):
-    col1, col2, col3 = st.columns([1, 3, 1])
+    for i, menu in enumerate(menus):
 
-    with col1:
-        st.image(menu["image"], width=90)
+        col1, col2, col3 = st.columns([1, 3, 1])
 
-    with col2:
-        st.markdown(
-            f"""
-            <div class="menu-name">
-                {menu["name"]}
-                <span class="menu-english">({menu["english"]})</span>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+        with col1:
+            st.image(menu["image"], width=90)
 
-    with col3:
-        if st.button(
-            f"💗 {st.session_state.hearts[menu['name']]}",
-            key=f"heart_{i}"
-        ):
-            st.session_state.hearts[menu["name"]] += 1
-            st.rerun()
+        with col2:
+            st.markdown(
+                f"""
+                <div class="menu-name">
+                    {menu["name"]}
+                    <span class="menu-english">
+                        ({menu["english"]})
+                    </span>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
 
-    if i < len(menus) - 1:
-        st.markdown(
-            "<hr style='border: 0; border-top: 1px solid rgba(255,255,255,0.6);'>",
-            unsafe_allow_html=True
-        )
+        with col3:
+            if st.button(
+                f"💗 {st.session_state.hearts[menu['name']]}",
+                key=f"heart_{i}"
+            ):
+                st.session_state.hearts[menu["name"]] += 1
+                st.rerun()
 
-# 메뉴 박스 닫기
-st.markdown("</div>", unsafe_allow_html=True)
+        # 메뉴 사이 구분선
+        if i < len(menus) - 1:
+            st.markdown(
+                '<hr class="menu-divider">',
+                unsafe_allow_html=True
+            )
