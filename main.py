@@ -16,7 +16,7 @@ st.set_page_config(
 st.markdown("""
 <style>
 
-/* 전체 배경을 하늘색으로 설정 */
+/* 전체 배경은 하늘색 */
 .stApp {
     background-color: #DDF4FF;
 }
@@ -26,36 +26,30 @@ h1, h2, h3, p {
     color: #245477;
 }
 
-/* 메뉴 카드 디자인 */
-.menu-card {
+/* 메뉴 전체를 감싸는 하나의 파란색 선택창 */
+.menu-container {
     background-color: #1769AA;
-    border-radius: 22px;
-    padding: 14px;
-    margin-bottom: 12px;
-    border: 2px solid #0D5594;
-    box-shadow: 0px 4px 8px rgba(0, 65, 120, 0.15);
+    border: 3px solid #0D5594;
+    border-radius: 25px;
+    padding: 15px;
+    margin-top: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0px 5px 12px rgba(0, 65, 120, 0.2);
 }
 
-/* 인기 메뉴 카드 디자인 */
+/* 인기 메뉴 카드 */
 .top-card {
     background-color: #1769AA;
-    border-radius: 22px;
-    padding: 14px;
-    margin-bottom: 12px;
     border: 2px solid #0D5594;
-    box-shadow: 0px 4px 8px rgba(0, 65, 120, 0.15);
+    border-radius: 20px;
+    padding: 12px;
+    margin-bottom: 10px;
 }
 
-/* 파란색 박스 안의 글자 */
-.menu-card p,
-.top-card p {
-    color: white !important;
-}
-
-/* 버튼 디자인 */
+/* 하트 버튼 */
 .stButton button {
     border-radius: 15px;
-    background-color: #FFFFFF;
+    background-color: white;
     color: #FF4B75;
     border: 2px solid #FFB6C8;
     font-weight: bold;
@@ -134,14 +128,14 @@ if "hearts" not in st.session_state:
 st.markdown("## 🏆 인기많은 메뉴 TOP 3")
 st.write("친구들이 가장 좋아하는 급식 메뉴는?")
 
-# 하트가 많은 순서대로 메뉴 정렬
+# 하트 수가 많은 순서대로 정렬
 sorted_menus = sorted(
     menus,
     key=lambda menu: st.session_state.hearts[menu["name"]],
     reverse=True
 )
 
-# 하트를 1개 이상 받은 메뉴 중 TOP 3 선정
+# 하트를 받은 메뉴 중 상위 3개 선정
 popular_menus = [
     menu for menu in sorted_menus
     if st.session_state.hearts[menu["name"]] > 0
@@ -153,7 +147,6 @@ if popular_menus:
 
     for rank, menu in enumerate(popular_menus):
 
-        # 인기 메뉴를 둥근 파란색 박스로 감싸기
         st.markdown(
             '<div class="top-card">',
             unsafe_allow_html=True
@@ -167,7 +160,8 @@ if popular_menus:
         with col2:
             st.image(menu["image"], width=65)
             st.markdown(
-                f"<p><b>{menu['name']}</b></p>",
+                f"<p style='color:white; font-weight:bold;'>"
+                f"{menu['name']}</p>",
                 unsafe_allow_html=True
             )
 
@@ -182,39 +176,52 @@ if popular_menus:
         st.markdown("</div>", unsafe_allow_html=True)
 
 else:
-    st.info("아직 하트를 받은 메뉴가 없어요! 첫 번째 하트를 눌러 주세요 ❤️")
+    st.info("아직 하트를 받은 메뉴가 없어요! 첫 하트를 눌러 주세요 ❤️")
 
 st.divider()
 
 # -----------------------------------
-# 7. 전체 급식 메뉴
+# 7. 전체 급식 메뉴 선택창
 # -----------------------------------
 st.markdown("## 🍱 오늘의 급식 메뉴")
 st.write("마음에 드는 메뉴에 하트를 눌러 주세요!")
 
+# 메뉴 전체를 하나의 큰 파란색 박스로 표시
+st.markdown(
+    '<div class="menu-container">',
+    unsafe_allow_html=True
+)
+
+# 메뉴 7개를 원래 순서대로 표시
 for i, menu in enumerate(menus):
 
-    # 메뉴 하나를 파란색 둥근 박스로 감싸기
-    st.markdown(
-        '<div class="menu-card">',
-        unsafe_allow_html=True
-    )
+    # 사진, 메뉴 이름, 하트 버튼을 한 줄에 배치
+    col1, col2, col3 = st.columns([1.2, 3.8, 1.5])
 
-    col1, col2, col3 = st.columns([1, 4, 1])
-
-    # 음식 사진
+    # 첫 번째 칸: 음식 사진
     with col1:
-        st.image(menu["image"], width=75)
+        st.image(
+            menu["image"],
+            width=65
+        )
 
-    # 메뉴 이름
+    # 두 번째 칸: 메뉴 이름
     with col2:
         st.markdown(
-            f"<p style='color:white; font-weight:bold; "
-            f"padding-top:15px;'>{menu['name']}</p>",
+            f"""
+            <div style="
+                color: white;
+                font-size: 16px;
+                font-weight: bold;
+                padding-top: 17px;
+            ">
+                {menu['name']}
+            </div>
+            """,
             unsafe_allow_html=True
         )
 
-    # 하트 버튼
+    # 세 번째 칸: 하트 버튼
     with col3:
         if st.button(
             f"❤️ {st.session_state.hearts[menu['name']]}",
@@ -224,10 +231,24 @@ for i, menu in enumerate(menus):
             # 해당 메뉴의 하트만 1 증가
             st.session_state.hearts[menu["name"]] += 1
 
-            # 화면 새로 고침
+            # 변경된 하트 수와 순위를 다시 표시
             st.rerun()
 
-    st.markdown("</div>", unsafe_allow_html=True)
+    # 메뉴 사이에 구분선 표시
+    if i < len(menus) - 1:
+        st.markdown(
+            """
+            <hr style="
+                border: none;
+                border-top: 1px solid #6CA9D5;
+                margin: 8px 0;
+            ">
+            """,
+            unsafe_allow_html=True
+        )
+
+# 파란색 메뉴 선택창 닫기
+st.markdown("</div>", unsafe_allow_html=True)
 
 # -----------------------------------
 # 8. 전체 하트 수
@@ -236,7 +257,10 @@ total_hearts = sum(st.session_state.hearts.values())
 
 st.markdown(
     f"""
-    <h3 style="text-align: center; color: #2476A8;">
+    <h3 style="
+        text-align: center;
+        color: #2476A8;
+    ">
         💖 오늘의 총 하트 수 : {total_hearts}
     </h3>
     """,
@@ -247,8 +271,10 @@ st.markdown(
 # 9. 마무리 문구
 # -----------------------------------
 st.markdown(
-    "<p style='text-align:center;'>"
-    "맛있는 급식 먹고 오늘도 행복한 하루 보내세요! 💕"
-    "</p>",
+    """
+    <p style="text-align:center; color:#245477;">
+        맛있는 급식 먹고 오늘도 행복한 하루 보내세요! 💕
+    </p>
+    """,
     unsafe_allow_html=True
 )
